@@ -1,0 +1,55 @@
+// Copy these test ideas into tests/api.test.js during the exercise.
+// They are intentionally not active starter tests so the repo begins green.
+
+// test('GET /api/tickets filters by assignee=avery', async () => {
+//   await withServer(async baseUrl => {
+//     const response = await fetch(`${baseUrl}/api/tickets?assignee=avery`);
+//     const body = await response.json();
+//     assert.equal(response.status, 200);
+//     assert.deepEqual(body.tickets.map(ticket => ticket.id), [1006, 1003]);
+//   });
+// });
+
+// test('GET /api/tickets filters by assignee=unassigned', async () => {
+//   await withServer(async baseUrl => {
+//     const response = await fetch(`${baseUrl}/api/tickets?assignee=unassigned`);
+//     const body = await response.json();
+//     assert.equal(response.status, 200);
+//     assert.deepEqual(body.tickets.map(ticket => ticket.id), [1005, 1002]);
+//   });
+// });
+
+// test('GET /api/tickets combines status and assignee filters', async () => {
+//   await withServer(async baseUrl => {
+//     const response = await fetch(`${baseUrl}/api/tickets?status=open&assignee=avery`);
+//     const body = await response.json();
+//     assert.equal(response.status, 200);
+//     assert.deepEqual(body.tickets.map(ticket => ticket.id), [1006, 1003]);
+//   });
+// });
+
+// test('PATCH /api/tickets/:id/assignee updates assignee', async () => {
+//   await withServer(async baseUrl => {
+//     const response = await fetch(`${baseUrl}/api/tickets/1002/assignee`, {
+//       method: 'PATCH',
+//       headers: { 'content-type': 'application/json' },
+//       body: JSON.stringify({ assignee: 'Mina' })
+//     });
+//     const body = await response.json();
+//     assert.equal(response.status, 200);
+//     assert.equal(body.ticket.assignee, 'Mina');
+//   });
+// });
+
+// test('PATCH /api/tickets/:id/assignee rejects invalid assignee', async () => {
+//   await withServer(async baseUrl => {
+//     const response = await fetch(`${baseUrl}/api/tickets/1002/assignee`, {
+//       method: 'PATCH',
+//       headers: { 'content-type': 'application/json' },
+//       body: JSON.stringify({ assignee: 'Taylor' })
+//     });
+//     const body = await response.json();
+//     assert.equal(response.status, 400);
+//     assert.equal(body.error, 'Invalid assignee');
+//   });
+// });

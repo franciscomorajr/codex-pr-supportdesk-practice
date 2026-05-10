@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1001,
+    "subject": "Customer cannot reset password",
+    "customer": "Avery Johnson",
+    "email": "avery.johnson@example.com",
+    "status": "open",
+    "priority": "high",
+    "category": "Account Access",
+    "assignee": "Mina",
+    "createdAt": "2026-05-06T13:10:00Z",
+    "updatedAt": "2026-05-08T16:45:00Z",
+    "latestMessage": "Reset email never arrives even after checking spam."
+  },
+  {
+    "id": 1002,
+    "subject": "Billing invoice has incorrect tax amount",
+    "customer": "Hudson Robotics",
+    "email": "ap@hudsonrobotics.example",
+    "status": "pending",
+    "priority": "high",
+    "category": "Billing",
+    "assignee": null,
+    "createdAt": "2026-05-05T09:30:00Z",
+    "updatedAt": "2026-05-07T10:15:00Z",
+    "latestMessage": "Customer needs corrected invoice before month-end close."
+  },
+  {
+    "id": 1003,
+    "subject": "Agent handoff transcript missing",
+    "customer": "Northstar Clinics",
+    "email": "ops@northstarclinics.example",
+    "status": "open",
+    "priority": "medium",
+    "category": "Agentforce",
+    "assignee": "Avery",
+    "createdAt": "2026-05-03T17:20:00Z",
+    "updatedAt": "2026-05-06T19:00:00Z",
+    "latestMessage": "Live agent handoff works but transcript is not visible afterward."
+  },
+  {
+    "id": 1004,
+    "subject": "Exported CSV missing custom field",
+    "customer": "Bluebird Home Services",
+    "email": "admin@bluebird.example",
+    "status": "resolved",
+    "priority": "low",
+    "category": "Reporting",
+    "assignee": "Luis",
+    "createdAt": "2026-05-01T08:05:00Z",
+    "updatedAt": "2026-05-05T11:40:00Z",
+    "latestMessage": "Resolved by adding field to export template."
+  },
+  {
+    "id": 1005,
+    "subject": "Portal user cannot see open cases",
+    "customer": "Metro Foods",
+    "email": "supportlead@metrofoods.example",
+    "status": "pending",
+    "priority": "medium",
+    "category": "Experience Cloud",
+    "assignee": null,
+    "createdAt": "2026-05-04T15:45:00Z",
+    "updatedAt": "2026-05-08T14:10:00Z",
+    "latestMessage": "Likely sharing or account relationship issue. Awaiting screenshot."
+  },
+  {
+    "id": 1006,
+    "subject": "Production webhook failures after deploy",
+    "customer": "Redwood Logistics",
+    "email": "eng@redwoodlogistics.example",
+    "status": "open",
+    "priority": "high",
+    "category": "Integrations",
+    "assignee": "Avery",
+    "createdAt": "2026-05-08T12:00:00Z",
+    "updatedAt": "2026-05-09T09:20:00Z",
+    "latestMessage": "Webhook retries exhausted for several production events."
+  }
+]
