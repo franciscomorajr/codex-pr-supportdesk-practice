@@ -64,6 +64,36 @@ test('GET /api/tickets filters by search query', async () => {
   });
 });
 
+test('GET /api/tickets filters by assignee', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/tickets?assignee=avery`);
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(body.tickets.map(ticket => ticket.id), [1006, 1003]);
+  });
+});
+
+test('GET /api/tickets filters by unassigned tickets', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/tickets?assignee=unassigned`);
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(body.tickets.map(ticket => ticket.id), [1005, 1002]);
+  });
+});
+
+test('GET /api/tickets combines status and assignee filters', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/tickets?status=open&assignee=avery`);
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(body.tickets.map(ticket => ticket.id), [1006, 1003]);
+  });
+});
+
 test('PATCH /api/tickets/:id/status updates a ticket status', async () => {
   await withServer(async baseUrl => {
     const response = await fetch(`${baseUrl}/api/tickets/1003/status`, {
@@ -79,6 +109,62 @@ test('PATCH /api/tickets/:id/status updates a ticket status', async () => {
     const detailResponse = await fetch(`${baseUrl}/api/tickets/1003`);
     const detailBody = await detailResponse.json();
     assert.equal(detailBody.ticket.status, 'resolved');
+  });
+});
+
+test('PATCH /api/tickets/:id/assignee updates a ticket assignee', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/tickets/1002/assignee`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ assignee: 'Avery' })
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.ticket.assignee, 'Avery');
+
+    const detailResponse = await fetch(`${baseUrl}/api/tickets/1002`);
+    const detailBody = await detailResponse.json();
+    assert.equal(detailBody.ticket.assignee, 'Avery');
+
+    const unassignResponse = await fetch(`${baseUrl}/api/tickets/1002/assignee`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ assignee: null })
+    });
+    const unassignBody = await unassignResponse.json();
+
+    assert.equal(unassignResponse.status, 200);
+    assert.equal(unassignBody.ticket.assignee, null);
+  });
+});
+
+test('PATCH /api/tickets/:id/assignee returns 404 for missing tickets', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/tickets/9999/assignee`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ assignee: 'Avery' })
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 404);
+    assert.equal(body.error, 'Ticket not found');
+  });
+});
+
+test('PATCH /api/tickets/:id/assignee rejects invalid assignees', async () => {
+  await withServer(async baseUrl => {
+    const response = await fetch(`${baseUrl}/api/tickets/1003/assignee`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ assignee: 'Jordan' })
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 400);
+    assert.equal(body.error, 'Invalid assignee');
   });
 });
 

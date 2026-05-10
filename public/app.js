@@ -2,6 +2,7 @@ const state = {
   tickets: [],
   selectedTicketId: null,
   status: 'all',
+  assignee: 'all',
   q: ''
 };
 
@@ -10,6 +11,7 @@ const elements = {
   detail: document.querySelector('#ticket-detail'),
   count: document.querySelector('#ticket-count'),
   status: document.querySelector('#status-filter'),
+  assignee: document.querySelector('#assignee-filter'),
   search: document.querySelector('#search-input'),
   refresh: document.querySelector('#refresh-button')
 };
@@ -26,6 +28,10 @@ function buildTicketsUrl() {
 
   if (state.status && state.status !== 'all') {
     params.set('status', state.status);
+  }
+
+  if (state.assignee && state.assignee !== 'all') {
+    params.set('assignee', state.assignee);
   }
 
   if (state.q.trim()) {
@@ -94,6 +100,22 @@ async function updateStatus(id, status) {
   return response.json();
 }
 
+async function updateAssignee(id, assignee) {
+  const nextAssignee = assignee === 'unassigned' ? null : assignee;
+  const response = await fetch(`/api/tickets/${id}/assignee`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ assignee: nextAssignee })
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.error || 'Failed to update assignee');
+  }
+
+  return response.json();
+}
+
 async function renderSelectedTicket() {
   if (!state.selectedTicketId) {
     elements.detail.innerHTML = 'Select a ticket to view details.';
@@ -121,6 +143,16 @@ async function renderSelectedTicket() {
             <option value="resolved" ${ticket.status === 'resolved' ? 'selected' : ''}>Resolved</option>
           </select>
         </label>
+
+        <label>
+          Reassign
+          <select id="detail-assignee">
+            <option value="Avery" ${ticket.assignee === 'Avery' ? 'selected' : ''}>Avery</option>
+            <option value="Mina" ${ticket.assignee === 'Mina' ? 'selected' : ''}>Mina</option>
+            <option value="Luis" ${ticket.assignee === 'Luis' ? 'selected' : ''}>Luis</option>
+            <option value="unassigned" ${!ticket.assignee ? 'selected' : ''}>Unassigned</option>
+          </select>
+        </label>
       </article>
     `;
   } catch (error) {
@@ -143,6 +175,13 @@ elements.status.addEventListener('change', event => {
   });
 });
 
+elements.assignee.addEventListener('change', event => {
+  state.assignee = event.target.value;
+  fetchTickets().catch(error => {
+    elements.list.innerHTML = `<div class="error-state">${error.message}</div>`;
+  });
+});
+
 elements.search.addEventListener('input', event => {
   state.q = event.target.value;
   fetchTickets().catch(error => {
@@ -157,10 +196,17 @@ elements.refresh.addEventListener('click', () => {
 });
 
 elements.detail.addEventListener('change', async event => {
-  if (event.target.id !== 'detail-status' || !state.selectedTicketId) return;
+  if (!state.selectedTicketId) return;
 
   try {
-    await updateStatus(state.selectedTicketId, event.target.value);
+    if (event.target.id === 'detail-status') {
+      await updateStatus(state.selectedTicketId, event.target.value);
+    } else if (event.target.id === 'detail-assignee') {
+      await updateAssignee(state.selectedTicketId, event.target.value);
+    } else {
+      return;
+    }
+
     await fetchTickets();
   } catch (error) {
     elements.detail.insertAdjacentHTML('beforeend', `<div class="error-state">${error.message}</div>`);

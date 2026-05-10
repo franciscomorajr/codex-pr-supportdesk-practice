@@ -58,14 +58,46 @@ function sortNewestFirst(a, b) {
   return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
 }
 
-function listTickets({ status = 'all', q = '' } = {}) {
+function getAllowedAssignees() {
+  return new Set(['avery', 'mina', 'luis']);
+}
+
+function isAllowedAssignee(value) {
+  return getAllowedAssignees().has(normalize(value));
+}
+
+function normalizeAssigneeForTicket(value) {
+  if (value === null) {
+    return null;
+  }
+
+  if (!isAllowedAssignee(value)) {
+    return undefined;
+  }
+
+  const normalized = normalize(value);
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+}
+
+function listTickets({ status = 'all', q = '', assignee = 'all' } = {}) {
   const normalizedStatus = normalize(status || 'all');
   const query = normalize(q);
+  const normalizedAssignee = normalize(assignee || 'all');
 
   return loadTickets()
     .filter(ticket => {
       if (normalizedStatus !== 'all' && normalize(ticket.status) !== normalizedStatus) {
         return false;
+      }
+
+      if (normalizedAssignee !== 'all') {
+        if (normalizedAssignee === 'unassigned') {
+          if (ticket.assignee) {
+            return false;
+          }
+        } else if (normalize(ticket.assignee) !== normalizedAssignee) {
+          return false;
+        }
       }
 
       if (!query) {
@@ -129,7 +161,8 @@ async function handleApi(req, res, url) {
   if (req.method === 'GET' && pathname === '/api/tickets') {
     const tickets = listTickets({
       status: url.searchParams.get('status') || 'all',
-      q: url.searchParams.get('q') || ''
+      q: url.searchParams.get('q') || '',
+      assignee: url.searchParams.get('assignee') || 'all'
     });
 
     sendJson(res, 200, {
@@ -146,6 +179,39 @@ async function handleApi(req, res, url) {
       sendJson(res, 404, { error: 'Ticket not found' });
       return;
     }
+    sendJson(res, 200, { ticket });
+    return;
+  }
+
+  const assigneeMatch = pathname.match(/^\/api\/tickets\/(\d+)\/assignee$/);
+  if (req.method === 'PATCH' && assigneeMatch) {
+    let body;
+    try {
+      body = await readRequestBody(req);
+    } catch {
+      sendJson(res, 400, { error: 'Invalid JSON body' });
+      return;
+    }
+
+    const nextAssignee = normalizeAssigneeForTicket(body.assignee);
+
+    if (nextAssignee === undefined) {
+      sendJson(res, 400, { error: 'Invalid assignee' });
+      return;
+    }
+
+    const tickets = loadTickets();
+    const ticket = tickets.find(item => String(item.id) === String(assigneeMatch[1]));
+
+    if (!ticket) {
+      sendJson(res, 404, { error: 'Ticket not found' });
+      return;
+    }
+
+    ticket.assignee = nextAssignee;
+    ticket.updatedAt = new Date().toISOString();
+    saveTickets(tickets);
+
     sendJson(res, 200, { ticket });
     return;
   }
